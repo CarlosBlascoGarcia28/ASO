@@ -1,0 +1,3 @@
+---
+# web2 es el servidor donde se prueban los cambios antes de publicarlos.
+entorno: pruebas

@@ -1,0 +1,130 @@
+---
+# Play 1: configuracion comun a los tres nodos de la clinica.
+- name: Configuracion comun de los nodos de la clinica
+  hosts: clinica
+  become: true
+  vars_files:
+    - secretos.yml
+  tasks:
+    - name: Instalar los paquetes comunes
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+      loop: "{{ paquetes_comunes }}"
+
+    - name: Crear el grupo de soporte
+      ansible.builtin.group:
+        name: "{{ usuario_soporte }}"
+        state: present
+
+    - name: Crear el usuario de soporte
+      ansible.builtin.user:
+        name: "{{ usuario_soporte }}"
+        group: "{{ usuario_soporte }}"
+        shell: /bin/bash
+        create_home: true
+        password: "{{ vault_password_soporte | password_hash('sha512') }}"
+        update_password: on_create
+      no_log: true
+
+# Play 2: portal web de la clinica en los servidores Apache.
+- name: Portal web de la clinica
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Instalar el servidor Apache
+      ansible.builtin.apt:
+        name: "{{ paquetes_web }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Comprobar el directorio web de Apache
+      ansible.builtin.stat:
+        path: /var/www/html
+      register: estado_www
+
+    - name: Crear las carpetas de las secciones
+      ansible.builtin.file:
+        path: "/var/www/html/{{ item }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+      loop: "{{ secciones_portal }}"
+      when: estado_www.stat.exists
+
+    - name: Generar el portal a partir de la plantilla Jinja2
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: "0644"
+
+    - name: Aplicar el ajuste de seguridad solo en produccion
+      ansible.builtin.lineinfile:
+        path: /etc/apache2/conf-enabled/pativet-seguridad.conf
+        line: "{{ ajuste_seguridad }}"
+        create: true
+        owner: root
+        group: root
+        mode: "0644"
+      when: entorno == 'produccion'
+      notify: Reiniciar Apache
+
+    - name: Asegurar que Apache esta arrancado
+      ansible.builtin.service:
+        name: apache2
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reiniciar Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
+
+# Play 3: copias de seguridad de la clinica.
+- name: Copias de seguridad de la clinica
+  hosts: backup
+  become: true
+  tasks:
+    - name: Crear el directorio de datos de la clinica
+      ansible.builtin.file:
+        path: "{{ directorio_datos }}"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Crear el directorio de copias de seguridad
+      ansible.builtin.file:
+        path: "{{ directorio_copias }}"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Generar el script de copia de seguridad
+      ansible.builtin.template:
+        src: backup.sh.j2
+        dest: /usr/local/bin/backup.sh
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Programar la copia de seguridad diaria
+      ansible.builtin.cron:
+        name: Copia de seguridad PatiVet
+        user: ubuntu
+        minute: "{{ minuto_copia }}"
+        hour: "{{ hora_copia }}"
+        weekday: "*"
+        job: /usr/local/bin/backup.sh
+
+    - name: Mostrar la programacion de las copias
+      ansible.builtin.debug:
+        msg: "Copia diaria a las {{ hora_copia }}:{{ minuto_copia }} en {{ directorio_copias }}"

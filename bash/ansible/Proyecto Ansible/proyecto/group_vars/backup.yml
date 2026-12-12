@@ -1,0 +1,9 @@
+---
+# Variables exclusivas del servidor de copias de seguridad.
+directorio_datos: /srv/pativet
+directorio_copias: /var/backups/pativet
+dias_retencion: 7
+
+# Programacion de la tarea cron (hora del servidor, formato 24 h).
+minuto_copia: "30"
+hora_copia: "2"

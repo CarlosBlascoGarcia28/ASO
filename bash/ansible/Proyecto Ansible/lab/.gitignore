@@ -1,0 +1,5 @@
+# Contrasena del Vault: vive en .env, nunca en docker-compose.yml.
+.env
+
+# Por si alguna vez se copia al laboratorio.
+.vault_pass

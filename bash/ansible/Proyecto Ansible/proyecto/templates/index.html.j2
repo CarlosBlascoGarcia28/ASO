@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{{ titulo_portal }}</title>
+</head>
+<body>
+  <h1>{{ titulo_portal }}</h1>
+  <p>Servidor: {{ ansible_hostname }}</p>
+  <p>Sistema operativo: {{ ansible_distribution }} {{ ansible_distribution_version }}</p>
+  <p>Procesadores virtuales: {{ ansible_processor_vcpus }}</p>
+  <p>Entorno: {{ entorno }}</p>
+  <h2>Secciones</h2>
+  <ul>
+{% for seccion in secciones_portal %}
+    <li><a href="/{{ seccion }}/">{{ seccion | capitalize }}</a></li>
+{% endfor %}
+  </ul>
+</body>
+</html>

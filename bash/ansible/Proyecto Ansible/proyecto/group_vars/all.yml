@@ -1,0 +1,15 @@
+---
+# Variables comunes a todos los nodos de la clinica.
+ansible_python_interpreter: /usr/bin/python3
+
+# Paquetes que se instalan en todos los nodos, uno por iteracion del loop.
+paquetes_comunes:
+  - curl
+  - unzip
+  - vim
+  - tree
+
+# Usuario de soporte que se crea en todos los nodos.
+usuario_soporte: soporte
+
+nombre_clinica: PatiVet

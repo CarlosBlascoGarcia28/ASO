@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Copia de seguridad diaria de la clinica {{ nombre_clinica }}.
+set -euo pipefail
+
+ORIGEN="{{ directorio_datos }}"
+DESTINO="{{ directorio_copias }}"
+RETENCION="{{ dias_retencion }}"
+FECHA="$(date +%Y%m%d-%H%M%S)"
+ARCHIVO="${DESTINO}/copia-${FECHA}.tar.gz"
+
+mkdir -p "${DESTINO}"
+tar -czf "${ARCHIVO}" -C "$(dirname "${ORIGEN}")" "$(basename "${ORIGEN}")"
+find "${DESTINO}" -name 'copia-*.tar.gz' -mtime "+${RETENCION}" -delete
+
+echo "Copia creada: ${ARCHIVO}"

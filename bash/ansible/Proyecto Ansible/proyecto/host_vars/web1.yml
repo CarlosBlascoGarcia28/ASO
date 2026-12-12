@@ -1,0 +1,3 @@
+---
+# web1 es el servidor web real de la clinica.
+entorno: produccion

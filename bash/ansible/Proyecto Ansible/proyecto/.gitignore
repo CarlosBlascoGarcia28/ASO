@@ -1,0 +1,8 @@
+# Contrasena del Vault (nunca se versiona).
+.vault_pass
+
+# Restos de Ansible.
+*.retry
+*.log
+__pycache__/
+.ansible/

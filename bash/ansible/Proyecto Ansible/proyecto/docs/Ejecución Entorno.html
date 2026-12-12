@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de ejecución y demostración · PatiVet</title>
+<style>
+  :root{
+    --bg:#f6f7f5; --card:#ffffff; --ink:#16212b; --muted:#5b6b7a;
+    --accent:#0f766e; --accent-dark:#115e59; --accent-soft:#e6f4f1;
+    --border:#dde4e8; --code-bg:#0f172a; --code-ink:#e2e8f0;
+    --ok:#059669; --warn:#ea580c; --info:#2563eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65;
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+  .cover{background:linear-gradient(135deg,#0f766e 0%,#115e59 60%,#0b3d3a 100%);color:#fff;padding:54px 24px 46px}
+  .cover-inner{max-width:980px;margin:0 auto}
+  .eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:12px;opacity:.85;margin:0 0 14px}
+  .cover h1{font-size:36px;line-height:1.15;margin:0 0 10px;font-weight:750}
+  .cover .sub{font-size:17.5px;opacity:.92;margin:0 0 26px;max-width:760px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px}
+  .meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+             padding:6px 12px;border-radius:999px;font-size:13px}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px 70px}
+  .intro{background:var(--card);border:1px solid var(--border);border-radius:14px;
+         padding:22px 24px;margin:-26px 0 26px;box-shadow:0 10px 30px -18px rgba(15,23,42,.35)}
+  .intro h2{margin:0 0 8px;font-size:16px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .intro ul{margin:8px 0 0;padding-left:22px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:14px;
+        padding:22px 24px 22px 22px;margin:0 0 18px;position:relative}
+  .step-head{display:flex;gap:14px;align-items:flex-start}
+  .num{flex:0 0 40px;height:40px;border-radius:12px;background:var(--accent);
+       color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+  .step h2{font-size:20px;margin:6px 0 0}
+  .where{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:2px 0 0}
+  .step-body{margin-top:12px}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-left:24px}
+  li{margin:5px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.92em}
+  p code,li code,td code{background:#eef2f4;color:#0b4f4a;padding:2px 6px;border-radius:5px}
+  pre{background:var(--code-bg);color:var(--code-ink);padding:15px 17px;border-radius:11px;
+      overflow-x:auto;font-size:13.5px;line-height:1.55;margin:12px 0;border:1px solid #1e293b}
+  pre code{color:inherit;background:none;padding:0;font-size:inherit}
+  td pre{margin:0;white-space:pre-wrap;word-break:break-word;min-width:220px}
+  table{table-layout:auto}
+  .cmd{position:relative}
+  .cmd::before{content:"PowerShell";position:absolute;right:12px;top:9px;font-size:10.5px;
+       letter-spacing:.1em;text-transform:uppercase;color:#7dd3c0;opacity:.85}
+  .cmd.bash::before{content:"bash (contenedor)"}
+  .cmd.has-copy{padding-top:34px}
+  .cmd.has-copy::before{left:12px;right:auto}
+  .copy-btn{position:absolute;right:10px;top:7px;z-index:2;font-family:inherit;
+       font-size:11px;font-weight:600;line-height:1.4;padding:3px 9px;min-width:64px;
+       border-radius:6px;border:1px solid rgba(125,211,192,.45);background:#123c3a;
+       color:#a7f3d0;cursor:pointer;user-select:none}
+  .copy-btn:hover{background:#155e59;color:#ecfdf5}
+  .copy-btn:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+  .copy-btn.copied{background:#047857;border-color:#34d399;color:#fff}
+  .copy-btn.error{background:#7f1d1d;border-color:#f87171;color:#fee2e2}
+  .out{background:#0b1220;border:1px solid #1e293b;border-left:4px solid #0ea5a4;color:#cbd5e1;
+       padding:12px 16px;border-radius:9px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+       font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:12px 0}
+  .out strong{color:#86efac}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#eef4f3;font-weight:650}
+  tbody tr:nth-child(even){background:#fafbfb}
+  .callout{border-left:4px solid var(--info);background:#eff6ff;padding:12px 16px;border-radius:8px;margin:14px 0}
+  .callout.ok{border-color:var(--ok);background:#ecfdf5}
+  .callout.warn{border-color:var(--warn);background:#fff7ed}
+  .callout p{margin:6px 0}
+  .check{list-style:none;padding-left:0}
+  .check li{background:#fbfcfc;border:1px solid var(--border);border-radius:9px;
+            padding:10px 14px;margin:8px 0;display:flex;gap:10px;align-items:flex-start}
+  .check li::before{content:"☐";font-size:18px;line-height:1.2;color:var(--accent)}
+  .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;
+         background:var(--accent-soft);color:var(--accent-dark);border:1px solid #c9e7e1;margin-left:8px;vertical-align:middle}
+  .badge.win{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
+  footer{max-width:980px;margin:0 auto;padding:24px 24px 60px;color:var(--muted);font-size:13.5px}
+  @media (max-width:720px){
+    .cover h1{font-size:27px}
+    .step{padding:18px}
+    .num{flex-basis:34px;height:34px;font-size:16px}
+  }
+  @media print{
+    body{background:#fff}
+    .step{break-inside:avoid;border:1px solid #ccc;box-shadow:none}
+    .cover{background:#0f766e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    pre,.out{break-inside:avoid}
+    .copy-btn{display:none}
+    .cmd.has-copy{padding-top:15px}
+    .cmd.has-copy::before{left:auto;right:12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="cover-inner">
+    <p class="eyebrow">Guía rápida · Demostración del proyecto</p>
+    <h1>Ejecutar y demostrar PatiVet</h1>
+    <p class="sub">Pasos exactos, en orden, con el resultado que deberías ver en cada uno. Pensado para la demo del vídeo y para repetirla delante del profesor.</p>
+    <div class="meta">
+      <span>Duración total: 8-10 min</span>
+      <span>Windows + Docker Desktop</span>
+      <span>3 nodos gestionados</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="intro">
+  <h2>Antes de empezar</h2>
+  <p>El proyecto es reproducible desde el repositorio <strong>ASO</strong> de GitHub: <a href="https://github.com/CarlosBlascoGarcia28/ASO">github.com/CarlosBlascoGarcia28/ASO</a>. Solo necesitas Git y Docker Desktop.</p>
+  <ul>
+    <li><strong>Git instalado</strong> (<code>git --version</code>).</li>
+    <li><strong>Docker Desktop arrancado</strong> (icono de la ballena en la bandeja del sistema, sin errores).</li>
+    <li><strong>Descarga el repositorio</strong> y entra en la carpeta del laboratorio:</li>
+  </ul>
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>git clone https://github.com/CarlosBlascoGarcia28/ASO.git
+cd ASO\lab</code></pre>
+  <p>Si no tienes Git, descarga el ZIP desde el botón <em>Code</em> y la opción <em>Download ZIP</em> de la página del repositorio.</p>
+  <p>El repositorio contiene <code>lab/</code> (laboratorio Docker) y <code>proyecto/</code> (código Ansible).</p>
+  <ul>
+    <li>Si es la primera vez del día, el laboratorio tardará unos segundos en levantar SSH.</li>
+    <li>Los comandos marcados <span class="badge win">PowerShell</span> se ejecutan en Windows; los marcados <span class="badge">contenedor</span>, dentro del nodo de control.</li>
+  </ul>
+</div>
+
+<!-- PASO 1 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">1</div>
+    <div>
+      <h2>Comprobar que Docker responde</h2>
+      <p class="where">PowerShell · carpeta ASO\lab</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>docker --version
+docker compose version
+docker info --format '{{.ServerVersion}}'</code></pre>
+    <p>Debe salir la versión del cliente, la de Compose y la versión del motor (por ejemplo <code>29.10.1</code>). Si la última línea da error, Docker Desktop no está arrancado.</p>
+  </div>
+</section>
+
+<!-- PASO 2 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">2</div>
+    <div>
+      <h2>Levantar el laboratorio</h2>
+      <p class="where">PowerShell · carpeta ASO\lab</p>
+    </div>
+  </div>
+  <div class="step-body">
+    <div class="callout">
+      <p><strong>La contraseña del Vault no está en <code>docker-compose.yml</code>.</strong> Compose la lee del fichero <code>lab\.env</code>. Si aún no existe, créalo una vez desde <code>ASO\lab</code>:</p>
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>Copy-Item .env.example .env
+notepad .env</code></pre>
+      <p>Dentro, una sola línea: <code>VAULT_PASS=Vault-Clinica-2026</code> (sin espacios ni comillas). Ese fichero está en <code>.gitignore</code>; solo se versiona <code>.env.example</code>.</p>
+    </div>
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>docker compose up -d
+docker compose ps</code></pre>
+    <div class="out">NAME              IMAGE                    STATUS
+pativet-bkp1      pativet-node:latest      Up
+pativet-control   pativet-control:latest   Up
+pativet-web1      pativet-node:latest      Up
+pativet-web2      pativet-node:latest      Up</div>
+    <p>Los cuatro contenedores tienen que estar <strong>Up</strong>. La primera vez puede tardar por el <em>build</em> de las imágenes.</p>
+  </div>
+</section>
+
+<!-- PASO 3 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">3</div>
+    <div>
+      <h2>Entrar en el nodo de control</h2>
+      <p class="where">PowerShell · carpeta ASO\lab</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>docker compose exec -u ubuntu control bash</code></pre>
+    <p>Ya estás dentro del contenedor. Ahora ve al proyecto:</p>
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>cd /home/ubuntu/proyecto
+ls</code></pre>
+    <div class="out">ansible.cfg  docs  group_vars  host_vars  inventory.yml
+secretos.yml  site.yml  templates</div>
+    <div class="callout">
+      <p>Ese <code>/home/ubuntu/proyecto</code> no es la carpeta de Windows: es la copia con permisos correctos que crea el contenedor al arrancar. Si editas algo en Windows con el laboratorio levantado, vuelve a copiarlo (ver <em>Problemas típicos</em> al final).</p>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 4 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">4</div>
+    <div>
+      <h2>Ping a los tres nodos</h2>
+      <p class="where">contenedor · /home/ubuntu/proyecto</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>ansible all -m ping</code></pre>
+    <div class="out">web2 | SUCCESS =&gt; { "changed": false, "ping": "pong" }
+web1 | SUCCESS =&gt; { "changed": false, "ping": "pong" }
+bkp1 | SUCCESS =&gt; { "changed": false, "ping": "pong" }</div>
+    <p>Esto confirma que el inventario está bien, la clave SSH funciona y Ansible llega a los tres nodos.</p>
+  </div>
+</section>
+
+<!-- PASO 5 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">5</div>
+    <div>
+      <h2>Validar con ansible-lint</h2>
+      <p class="where">contenedor · /home/ubuntu/proyecto</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>ANSIBLE_VAULT_PASSWORD_FILE=~/.vault_pass ansible-lint site.yml</code></pre>
+    <div class="out">Passed: 0 failure(s), 0 warning(s) in 1 files processed of 1 encountered.
+Profile 'production' was required, and it passed.</div>
+    <p>El playbook cumple el perfil más estricto (<code>production</code>): ni errores ni avisos.</p>
+  </div>
+</section>
+
+<!-- PASO 6 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">6</div>
+    <div>
+      <h2>Primera ejecución del playbook</h2>
+      <p class="where">contenedor · /home/ubuntu/proyecto</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>ansible-playbook site.yml --vault-password-file ~/.vault_pass</code></pre>
+    <p>Verás tres plays: configuración común, portal web y copias de seguridad. En la primera pasada es normal que casi todo salga <code>changed</code>.</p>
+    <div class="out">PLAY RECAP *********************************************************
+<strong>bkp1 : ok=9   changed=7   unreachable=0   failed=0   skipped=0</strong>
+<strong>web1 : ok=11  changed=9   unreachable=0   failed=0   skipped=0</strong>
+<strong>web2 : ok=9   changed=7   unreachable=0   failed=0   skipped=1</strong></div>
+    <div class="callout ok">
+      <p><strong>Lo importante:</strong> <code>failed=0</code> y <code>unreachable=0</code> en los tres nodos. Fíjate en que el handler «Reiniciar Apache» solo se ejecuta en <strong>web1</strong>, porque el ajuste de seguridad solo aplica en producción.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 7 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">7</div>
+    <div>
+      <h2>Segunda ejecución: la prueba de idempotencia</h2>
+      <p class="where">contenedor · /home/ubuntu/proyecto</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>ansible-playbook site.yml --vault-password-file ~/.vault_pass</code></pre>
+    <div class="out">PLAY RECAP *********************************************************
+<strong>bkp1 : ok=9   changed=0   unreachable=0   failed=0   skipped=0</strong>
+<strong>web1 : ok=10  changed=0   unreachable=0   failed=0   skipped=0</strong>
+<strong>web2 : ok=9   changed=0   unreachable=0   failed=0   skipped=1</strong></div>
+    <div class="callout ok">
+      <p>La prueba real es <code>changed=0</code> en todos los nodos: el playbook puede ejecutarse indefinidamente sin efectos secundarios.</p>
+      <p>Si esta pasada saliera con cambios, casi seguro es un hecho volátil en la plantilla o un <code>apt</code> sin <code>cache_valid_time</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 8 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">8</div>
+    <div>
+      <h2>Comprobar el resultado real</h2>
+      <p class="where">contenedor · /home/ubuntu/proyecto</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>curl http://web1/ | grep -E 'Servidor|Entorno'
+curl http://web2/ | grep -E 'Servidor|Entorno'
+ansible bkp1 -a "cat /usr/local/bin/backup.sh"</code></pre>
+    <div class="out">&lt;p&gt;Servidor: web1&lt;/p&gt;
+&lt;p&gt;Entorno: produccion&lt;/p&gt;
+
+&lt;p&gt;Servidor: web2&lt;/p&gt;
+&lt;p&gt;Entorno: pruebas&lt;/p&gt;
+
+bkp1 | CHANGED | rc=0 &gt;&gt;
+#!/usr/bin/env bash
+# Copia de seguridad diaria de la clinica PatiVet.
+set -euo pipefail</div>
+    <p>El crontab se consulta desde el <strong>nodo de control</strong>:</p>
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>ansible bkp1 -a "crontab -l"</code></pre>
+    <div class="out">#Ansible: Copia de seguridad PatiVet
+30 2 * * * /usr/local/bin/backup.sh</div>
+    <p>Y desde el navegador de Windows: <a href="http://localhost:8081">http://localhost:8081</a> (web1) y <a href="http://localhost:8082">http://localhost:8082</a> (web2).</p>
+  </div>
+</section>
+
+<!-- PASO 9 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">9</div>
+    <div>
+      <h2>Enseñar el Vault</h2>
+      <p class="where">contenedor · /home/ubuntu/proyecto</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>cat secretos.yml
+ls -l ~/.vault_pass
+ansible-vault view secretos.yml --vault-password-file ~/.vault_pass</code></pre>
+    <div class="out">$ANSIBLE_VAULT;1.1;AES256
+303134386337396332613530343161613331666335303461663361613930...
+
+-rw------- 1 ubuntu ubuntu 18 ... /home/ubuntu/.vault_pass
+
+---
+vault_password_soporte: "Soporte-PatiVet-2026"</div>
+    <p>El fichero solo contiene texto cifrado; la contraseña del Vault está fuera del proyecto y con permisos <code>600</code>. Sin esa contraseña nadie puede leer el secreto.</p>
+  </div>
+</section>
+
+<!-- PASO 10 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">10</div>
+    <div>
+      <h2>Prueba en nodos limpios (la definitiva)</h2>
+      <p class="where">PowerShell · carpeta ASO\lab</p>
+    </div>
+  </div>
+  <div class="step-body">
+    <p>Sal del contenedor con <code>exit</code>. Ya en PowerShell, recrea los nodos: se borran los contenedores, no las imágenes, así que vuelven vírgenes.</p>
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>exit</code></pre>
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>docker compose down
+docker compose up -d
+Start-Sleep -Seconds 8
+docker compose exec -u ubuntu control bash</code></pre>
+    <p>Y repite los pasos 6 y 7 dentro:</p>
+<pre class="cmd bash has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>cd /home/ubuntu/proyecto
+ansible-playbook site.yml --vault-password-file ~/.vault_pass
+ansible-playbook site.yml --vault-password-file ~/.vault_pass</code></pre>
+    <div class="out">Primera pasada  -&gt; failed=0, changed&gt;0
+Segunda pasada  -&gt; failed=0, <strong>changed=0</strong></div>
+    <p>El proyecto funciona desde cero, sin depender de que alguien haya configurado los nodos antes.</p>
+  </div>
+</section>
+
+<!-- PASO 11 -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">11</div>
+    <div>
+      <h2>Parar el laboratorio</h2>
+      <p class="where">PowerShell · carpeta ASO\lab</p>
+    </div>
+  </div>
+  <div class="step-body">
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>docker compose stop</code></pre>
+    <p>Se mantienen los contenedores creados y se para todo. No uses <code>docker compose down -v</code>: aquí no hay volúmenes, pero es una buena costumbre no borrarlos.</p>
+  </div>
+</section>
+
+<section class="step" style="background:#fbfcfc">
+  <div class="step-head">
+    <div class="num" style="background:var(--accent-dark)">✓</div>
+    <div>
+      <h2>Checklist de la demostración</h2>
+      <p class="where">marca cada punto antes de grabar</p>
+    </div>
+  </div>
+  <div class="step-body">
+    <ul class="check">
+      <li>Los 4 contenedores están <strong>Up</strong>.</li>
+      <li><code>ansible all -m ping</code> devuelve 3 SUCCESS.</li>
+      <li><code>ansible-lint</code> termina con «0 failure(s), 0 warning(s)».</li>
+      <li>Primera ejecución con <code>failed=0</code>.</li>
+      <li>Segunda ejecución con <code>changed=0</code> en los tres nodos.</li>
+      <li>El portal de web1 muestra «Servidor: web1» y «Entorno: produccion».</li>
+      <li>El portal de web2 muestra «Servidor: web2» y «Entorno: pruebas».</li>
+      <li><code>ansible bkp1 -a "crontab -l"</code> muestra la copia de las 02:30.</li>
+      <li><code>cat secretos.yml</code> solo muestra texto cifrado.</li>
+      <li>La demo se ha repetido en nodos limpios.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="step">
+  <div class="step-head">
+    <div class="num" style="background:var(--warn)">!</div>
+    <div>
+      <h2>Problemas típicos y solución rápida</h2>
+      <p class="where">si algo no sale como se espera</p>
+    </div>
+  </div>
+  <div class="step-body">
+    <table>
+      <thead><tr><th>Síntoma</th><th>Qué hacer</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>Cannot connect to the Docker daemon</code></td>
+          <td>Docker Desktop no está arrancado. Ábrelo y espera a que el motor esté listo.</td>
+        </tr>
+        <tr>
+          <td><code>UNREACHABLE</code> en el ping</td>
+          <td>SSH aún no ha arrancado. Espera 5-10 s y reintenta. Si sigue, <code>docker compose restart web1 web2 bkp1</code>.</td>
+        </tr>
+        <tr>
+          <td>El proyecto dentro del contenedor no tiene tus últimos cambios</td>
+          <td>Recopia desde <code>ASO\lab</code>:
+<pre class="cmd has-copy"><button type="button" class="copy-btn" aria-label="Copiar comandos">Copiar</button><code>docker compose exec control bash -c "rsync -a --delete --chmod=D755,F644 /mnt/proyecto/ /home/ubuntu/proyecto/ &amp;&amp; chown -R ubuntu:ubuntu /home/ubuntu/proyecto"</code></pre>
+          </td>
+        </tr>
+        <tr>
+          <td>Ansible avisa de directorio <em>world-writable</em></td>
+          <td>Estás ejecutando desde <code>/mnt/proyecto</code>. Ve siempre a <code>/home/ubuntu/proyecto</code>.</td>
+        </tr>
+        <tr>
+          <td>La segunda pasada da <code>changed&gt;0</code></td>
+          <td>Revisa la plantilla: no debe usar hechos volátiles (<code>ansible_memfree_mb</code>, fecha, <code>now()</code>).</td>
+        </tr>
+        <tr>
+          <td><code>[WARNING]: No inventory was parsed</code></td>
+          <td>Estás ejecutando Ansible fuera de <code>/home/ubuntu/proyecto</code> (por ejemplo en <code>/</code>). Haz <code>cd /home/ubuntu/proyecto</code> y repite: así se lee el <code>ansible.cfg</code> con <code>inventory = inventory.yml</code>.</td>
+        </tr>
+        <tr>
+          <td>Error del Vault: «no vault secrets found»</td>
+          <td>Falta <code>--vault-password-file ~/.vault_pass</code> o el fichero no existe: revisa que <code>lab\.env</code> tenga <code>VAULT_PASS=...</code> y recrea el control con <code>docker compose up -d --force-recreate control</code>.</td>
+        </tr>
+        <tr>
+          <td>Puerto 8081 u 8082 ocupado</td>
+          <td>Cierra el programa que los use o cambia el mapeo en <code>docker-compose.yml</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p>Proyecto final UT4 · Ansible · Clínica veterinaria PatiVet · Versión del 8 de diciembre de 2026.</p>
+</footer>
+
+<script>
+(function () {
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-1000px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {}
+    }
+    return fallbackCopy(text);
+  }
+
+  document.querySelectorAll('pre.cmd').forEach(function (pre) {
+    var code = pre.querySelector('code');
+    if (!code) return;
+    pre.classList.add('has-copy');
+
+    var button = pre.querySelector('.copy-btn');
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-btn';
+      button.textContent = 'Copiar';
+      button.setAttribute('aria-label', 'Copiar comandos');
+      pre.appendChild(button);
+    }
+
+    button.addEventListener('click', async function () {
+      var ok = await copyText(code.innerText.replace(/\s+$/, ''));
+      button.textContent = ok ? 'Copiado' : 'Error';
+      button.classList.toggle('copied', ok);
+      button.classList.toggle('error', !ok);
+      window.setTimeout(function () {
+        button.textContent = 'Copiar';
+        button.classList.remove('copied', 'error');
+      }, 1600);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

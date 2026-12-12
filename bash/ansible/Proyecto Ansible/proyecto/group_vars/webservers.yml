@@ -1,0 +1,14 @@
+---
+# Variables exclusivas de los servidores web.
+paquetes_web:
+  - apache2
+
+titulo_portal: "Clinica veterinaria PatiVet"
+
+secciones_portal:
+  - citas
+  - historiales
+  - urgencias
+
+# Ajuste que solo se aplica en los nodos de produccion.
+ajuste_seguridad: "ServerTokens Prod"

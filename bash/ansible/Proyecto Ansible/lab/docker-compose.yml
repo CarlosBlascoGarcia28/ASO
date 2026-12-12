@@ -1,0 +1,56 @@
+name: pativet
+
+services:
+  control:
+    build:
+      context: .
+      target: control
+    image: pativet-control:latest
+    container_name: pativet-control
+    hostname: control
+    environment:
+      # La contrasena del Vault NO se escribe aqui: llega por la variable de
+      # entorno VAULT_PASS, que docker compose lee del fichero .env.
+      VAULT_PASS: ${VAULT_PASS}
+    volumes:
+      - ../proyecto:/mnt/proyecto:ro
+    networks:
+      - clinica-net
+
+  web1:
+    build:
+      context: .
+      target: node
+    image: pativet-node:latest
+    container_name: pativet-web1
+    hostname: web1
+    ports:
+      - "8081:80"
+    networks:
+      - clinica-net
+
+  web2:
+    build:
+      context: .
+      target: node
+    image: pativet-node:latest
+    container_name: pativet-web2
+    hostname: web2
+    ports:
+      - "8082:80"
+    networks:
+      - clinica-net
+
+  bkp1:
+    build:
+      context: .
+      target: node
+    image: pativet-node:latest
+    container_name: pativet-bkp1
+    hostname: bkp1
+    networks:
+      - clinica-net
+
+networks:
+  clinica-net:
+    driver: bridge
